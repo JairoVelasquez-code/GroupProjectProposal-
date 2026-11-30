@@ -534,3 +534,56 @@ button:focus-visible {
     transition: none !important;
   }
 }
+
+
+.delete-button {
+    margin-top: 15px;
+    padding: 10px 16px;
+    color: #ff7777;
+    background: transparent;
+    border: 1px solid #ff7777;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    color: white;
+    background: #d64545;
+}
+
+
+/* Search Results */
+
+#search-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+#search-results .card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#search-results img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+#search-results h3 {
+  margin: 5px 0;
+  font-size: 1rem;
+}
+
+#search-results p {
+  color: var(--muted);
+}
+
+#search-results button {
+  margin-top: auto;
+}
