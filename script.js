@@ -62,47 +62,91 @@ const moviePreviews = {
 
 let movies = loadMovies();
 let currentFilter = "all";
+let currentGenre = "all";
 
 function saveMovies() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
 }
 
 function loadMovies() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    return JSON.parse(saved);
-  }
-  return defaultMovies;
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+            const parsed = JSON.parse(saved);
+
+            if (Array.isArray(parsed)) {
+                return parsed;
+            }
+        }
+    } catch (error) {
+        console.error("Error loading watchlist:", error);
+    }
+
+    return defaultMovies.map(movie => ({ ...movie }));
 }
+
 
 const grid = document.getElementById("movie-grid");
 // A URL with an id opens the detail view in this same HTML file.
 const detailId = new URLSearchParams(window.location.search).get("id");
 
+
+const sharedData =
+    new URLSearchParams(window.location.search).get("shared");
+
+let sharedMovies = [];
+
+if (sharedData) {
+    try {
+        sharedMovies = JSON.parse(
+            decodeURIComponent(
+                escape(atob(sharedData))
+            )
+        );
+
+        if (!Array.isArray(sharedMovies)) {
+            sharedMovies = [];
+        }
+
+    } catch (error) {
+        sharedMovies = [];
+        alert("Invalid shared watchlist.");
+    }
+}
+
+
+
 function render() {
-  grid.innerHTML = "";
+    grid.innerHTML = "";
 
-  const visible = movies.filter(function (movie) {
-    if (currentFilter === "watched") {
-      return movie.watched;
+    updateGenreFilter();
+
+    const visible = movies.filter(function(movie) {
+
+        const matchesStatus =
+            currentFilter === "all" ||
+            (currentFilter === "watched" && movie.watched) ||
+            (currentFilter === "to-watch" && !movie.watched);
+
+        const matchesGenre =
+            currentGenre === "all" ||
+            movie.genre.split(",").map(g => g.trim()).includes(currentGenre);
+
+        return matchesStatus && matchesGenre;
+    });
+
+    if (visible.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-message";
+        message.textContent = "No movies to show here yet.";
+        grid.appendChild(message);
+        return;
     }
-    if (currentFilter === "to-watch") {
-      return !movie.watched;
-    }
-    return true;
-  });
 
-  if (visible.length === 0) {
-    const message = document.createElement("p");
-    message.className = "empty-message";
-    message.textContent = "No movies to show here yet.";
-    grid.appendChild(message);
-    return;
-  }
-
-  visible.forEach(function (movie) {
-    grid.appendChild(buildCard(movie));
-  });
+    visible.forEach(function(movie) {
+        grid.appendChild(buildCard(movie));
+    });
 }
 
 function buildCard(movie) {
@@ -187,10 +231,18 @@ function markWatched(id) {
 }
 
 function setRating(id, stars) {
-  movies = loadMovies();
-  findMovie(id).rating = stars;
-  saveMovies();
-  renderPage();
+    movies = loadMovies();
+
+    const movie = findMovie(id);
+
+    if (!movie || !movie.watched) {
+        return;
+    }
+
+    movie.rating = stars;
+
+    saveMovies();
+    renderPage();
 }
 
 function addMovie(event) {
@@ -220,12 +272,12 @@ function addMovie(event) {
 }
 
 if (detailId === null) {
-  document.getElementById("status-filter").addEventListener("change", function (event) {
-    currentFilter = event.target.value;
+  document.getElementById("genre-filter").addEventListener("change", function(event) {
+    currentGenre = event.target.value;
     render();
   });
 
-  document.getElementById("add-form").addEventListener("submit", addMovie);
+  document.getElementById("add-form").addEventListener("submit", handleMovieSearch);
 }
 
 // Match the title too, since an older watchlist may use the same ID for another film.
@@ -240,44 +292,72 @@ function trailerArtwork(preview) {
   return "https://i.ytimg.com/vi/" + preview.trailerId + "/hqdefault.jpg";
 }
 
+
 function renderPreview(movie, preview) {
   const hero = document.getElementById("detail-hero");
   const synopsis = document.getElementById("detail-synopsis");
   const credits = document.getElementById("detail-credits");
   const extras = document.getElementById("detail-extras");
+
+  // Always display the movie description
+  synopsis.textContent =
+    movie.synopsis ||
+    (preview ? preview.synopsis : "No description available.");
+
+  synopsis.hidden = false;
+
+  // Only show additional preview information when available
   hero.hidden = !preview;
-  synopsis.hidden = !preview;
   credits.hidden = !preview;
   extras.hidden = !preview;
+
   if (!preview) {
     return;
   }
 
   const art = document.getElementById("detail-art");
-  art.onerror = function () { art.hidden = true; };
-  if (!art.hasAttribute("src")) {
-    art.src = trailerArtwork(preview);
-  }
+
+  art.onerror = function () {
+    art.hidden = true;
+  };
+
+  art.src = trailerArtwork(preview);
+
   synopsis.textContent = preview.synopsis;
-  document.getElementById("detail-director").textContent = preview.director;
-  document.getElementById("detail-cast").textContent = preview.cast;
-  document.getElementById("detail-reviews").href = preview.reviews;
-  document.getElementById("detail-trailer").href = "https://www.youtube.com/watch?v=" + preview.trailerId;
+
+  document.getElementById("detail-director").textContent =
+    preview.director;
+
+  document.getElementById("detail-cast").textContent =
+    preview.cast;
+
+  document.getElementById("detail-reviews").href =
+    preview.reviews;
+
+  document.getElementById("detail-trailer").href =
+    "https://www.youtube.com/watch?v=" + preview.trailerId;
 
   const play = document.getElementById("play-trailer");
+
   play.onclick = function () {
     const player = document.getElementById("trailer-player");
     const frame = document.createElement("iframe");
+
     frame.title = movie.title + " trailer";
     frame.allow = "autoplay; encrypted-media; picture-in-picture";
     frame.allowFullscreen = true;
-    frame.src = "https://www.youtube-nocookie.com/embed/" + preview.trailerId + "?autoplay=1";
+
+    frame.src =
+      "https://www.youtube-nocookie.com/embed/" +
+      preview.trailerId + "?autoplay=1";
+
     player.replaceChildren(frame);
     player.hidden = false;
     play.hidden = true;
     frame.focus();
   };
 }
+
 
 function renderDetail() {
   const movie = movies.find(function (entry) {
@@ -298,15 +378,49 @@ function renderDetail() {
 
   document.title = movie.title + " | Cue The Credits";
   title.textContent = movie.title;
+  
   const preview = getMoviePreview(movie);
-  genre.textContent = preview ? [preview.year, movie.genre, preview.runtime].join(" · ") : movie.genre;
-  if (movie.poster) {
+
+  genre.textContent = preview
+    ? [preview.year, movie.genre, preview.runtime].join(" · ")
+    : [movie.year, movie.genre].filter(Boolean).join(" · ");
+
+    if (movie.poster) {
     poster.src = movie.poster;
     poster.alt = "Poster for " + movie.title;
     poster.hidden = false;
+    } else {
+    poster.hidden = true;
+    }
+
+  // Display the movie description
+  const synopsis = document.getElementById("detail-synopsis");
+
+  if (preview) {
+    synopsis.textContent = preview.synopsis;
+    synopsis.hidden = false;
+  } else if (movie.synopsis) {
+    synopsis.textContent = movie.synopsis;
+    synopsis.hidden = false;
+  } else {
+    synopsis.textContent = "No description available.";
+    synopsis.hidden = false;
   }
+
   renderPreview(movie, preview);
+
   controls.replaceChildren(buildWatchControls(movie));
+
+// Remove movie button
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "Remove from Watchlist";
+deleteButton.className = "delete-button";
+
+deleteButton.addEventListener("click", function() {
+    removeMovie(movie.id);
+});
+
+controls.appendChild(deleteButton);
 }
 
 function renderPage() {
@@ -328,3 +442,210 @@ window.addEventListener("pageshow", function () {
   movies = loadMovies();
   renderPage();
 });
+
+
+// Share Watchlist
+
+function shareWatchlist() {
+
+    const shareData = movies.map(movie => ({
+        title: movie.title,
+        genre: movie.genre,
+        poster: movie.poster,
+        watched: movie.watched,
+        rating: movie.rating
+    }));
+
+    const encoded = btoa(
+        unescape(encodeURIComponent(JSON.stringify(shareData)))
+    );
+
+    const shareURL =
+        window.location.origin +
+        window.location.pathname +
+        "?shared=" + encodeURIComponent(encoded);
+
+    navigator.clipboard.writeText(shareURL)
+        .then(() => {
+            alert("Watchlist link copied!");
+        })
+        .catch(() => {
+            prompt("Copy your watchlist link:", shareURL);
+        });
+}
+
+document.getElementById("share-watchlist")
+    .addEventListener("click", function(event) {
+        event.preventDefault();
+        shareWatchlist();
+    });
+
+
+async function searchTMDB(query) {
+    const url =
+        `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(query)}`;
+
+    try {
+        const response = await fetch(url, {
+            headers: {
+                Authorization: `Bearer ${TMDB_TOKEN}`,
+                accept: "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("TMDB request failed");
+        }
+
+        const data = await response.json();
+
+        return data.results;
+
+    } catch (error) {
+        console.error(error);
+        alert("Could not retrieve movies.");
+        return [];
+    }
+}
+
+
+async function handleMovieSearch(event) {
+    event.preventDefault();
+
+    const query = document
+        .getElementById("title-input")
+        .value.trim();
+
+    if (!query) return;
+
+    const results = await searchTMDB(query);
+
+    const container =
+        document.getElementById("search-results");
+
+    container.replaceChildren();
+
+    results.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const poster = document.createElement("img");
+
+        poster.src = movie.poster_path
+            ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+            : "";
+
+        poster.alt = `Poster for ${movie.title}`;
+
+        const title = document.createElement("h3");
+        title.textContent = movie.title;
+
+        const year = document.createElement("p");
+        year.textContent = movie.release_date || "Release date unknown";
+
+        const button = document.createElement("button");
+        button.textContent = "Add to Watchlist";
+
+        button.addEventListener("click", () => {
+            addTMDBMovie(movie);
+        });
+
+        card.append(poster, title, year, button);
+        container.appendChild(card);
+    });
+}
+
+
+function addTMDBMovie(movie) {
+
+    movies = loadMovies();
+
+    const alreadyExists = movies.some(
+        entry => entry.tmdbId === movie.id
+    );
+
+    if (alreadyExists) {
+        alert("This movie is already in your watchlist!");
+        return;
+    }
+
+    movies.push({
+        id: Date.now(),
+        tmdbId: movie.id,
+        title: movie.title,
+        genre: getMovieGenre(movie.genre_ids),
+        poster: movie.poster_path
+            ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+            : "",
+        year: movie.release_date?.substring(0, 4) || "",
+        tmdbRating: movie.vote_average || 0,
+        synopsis: movie.overview || "No description available.",
+        watched: false,
+        rating: 0
+    });
+
+    saveMovies();
+    render();
+
+    alert("Movie added!");
+}
+
+function removeMovie(id) {
+    if (!confirm("Are you sure you want to remove this movie?")) {
+        return;
+    }
+
+    movies = movies.filter(movie => movie.id !== id);
+    saveMovies();
+
+    window.location.href = "index.html";
+}
+
+
+function getMovieGenre(ids) {
+    const genres = {
+        28: "Action",
+        12: "Adventure",
+        16: "Animation",
+        35: "Comedy",
+        80: "Crime",
+        18: "Drama",
+        27: "Horror",
+        878: "Sci-Fi",
+        53: "Thriller",
+        10749: "Romance",
+        14: "Fantasy"
+    };
+
+    return ids.map(id => genres[id]).filter(Boolean).join(", ")
+        || "Other";
+}
+
+function updateGenreFilter() {
+    const genreFilter = document.getElementById("genre-filter");
+    const selectedGenre = currentGenre;
+
+    const genres = [...new Set(
+        movies.flatMap(movie =>
+            movie.genre.split(",").map(genre => genre.trim())
+        )
+    )].sort();
+
+    genreFilter.replaceChildren();
+
+    const allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "All Genres";
+    genreFilter.appendChild(allOption);
+
+    genres.forEach(genre => {
+        const option = document.createElement("option");
+        option.value = genre;
+        option.textContent = genre;
+        genreFilter.appendChild(option);
+    });
+
+    genreFilter.value = genres.includes(selectedGenre)
+        ? selectedGenre
+        : "all";
+}
