@@ -17,7 +17,7 @@
     <nav>
       <a href="#movie-grid">My Movies</a>
       <a href="#add-form">Add a Movie</a>
-      <a href="mailto:?subject=My%20movie%20watchlist&body=Come%20build%20your%20own%20movie%20watchlist%20with%20me!">Share with friends</a>
+      <a href="#" id="share-watchlist">Share with friends</a>
     </nav>
   </header>
 
@@ -26,19 +26,17 @@
     <section class="controls">
 
       <form id="add-form">
-        <input type="text" id="title-input" placeholder="Movie title" required>
-        <select id="genre-input">
-          <option>Action</option>
-          <option>Adventure</option>
-          <option>Animation</option>
-          <option>Comedy</option>
-          <option>Crime</option>
-          <option>Drama</option>
-          <option>Horror</option>
-          <option>Sci-Fi</option>
-        </select>
-        <button type="submit">Add Movie</button>
+        <input
+          type="text"
+          id="title-input"
+          placeholder="Search for a movie..."
+          required
+        >
+
+        <button type="submit">Search Movies</button>
       </form>
+
+      <section id="search-results"></section>
 
       <div class="filter">
         <label for="status-filter">Show:</label>
@@ -46,6 +44,13 @@
           <option value="all">All</option>
           <option value="to-watch">To Watch</option>
           <option value="watched">Watched</option>
+        </select>
+      </div>
+
+      <div class="filter">
+        <label for="genre-filter">Genre:</label>
+        <select id="genre-filter">
+          <option value="all">All Genres</option>
         </select>
       </div>
 
@@ -94,6 +99,7 @@
     </section>
   </main>
 
+  <script src="config.js"></script>
   <script src="script.js"></script>
 
 </body>
