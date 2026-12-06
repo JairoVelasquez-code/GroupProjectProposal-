@@ -1,4 +1,5 @@
-// JavaScript by Jairo Velasquez.
+// JavaScript by Jairo, Joseph
+
 // Keep this storage key so saved movies and ratings carry over.
 
 const STORAGE_KEY = "movieWatchlistV2";
@@ -60,14 +61,17 @@ const moviePreviews = {
   }
 };
 
+
 let movies = loadMovies();
 let currentFilter = "all";
 let currentGenre = "all";
 
+// We use localStorage to store data
 function saveMovies() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
 }
 
+// geeksforgeeks.org is heavily referenced since an API integration is new to all of us.
 function loadMovies() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -88,7 +92,8 @@ function loadMovies() {
 
 
 const grid = document.getElementById("movie-grid");
-// A URL with an id opens the detail view in this same HTML file.
+
+// a URL with an id opens the detail view in this same HTML file.
 const detailId = new URLSearchParams(window.location.search).get("id");
 
 
@@ -184,7 +189,7 @@ function buildCard(movie) {
   return card;
 }
 
-// Use the same watched button and stars on both pages.
+// use the same watched button and stars on both pages.
 function buildWatchControls(movie) {
   if (movie.watched) {
     return buildStars(movie);
@@ -292,6 +297,11 @@ function trailerArtwork(preview) {
   return "https://i.ytimg.com/vi/" + preview.trailerId + "/hqdefault.jpg";
 }
 
+/**
+ * Displays the selected movie's preview information, including its synopsis,
+ * artwork, director, cast, reviews, and trailer details when available.
+ * Allows users to play the movie trailer directly within the page using an embedded YouTube player.
+ */
 
 function renderPreview(movie, preview) {
   const hero = document.getElementById("detail-hero");
@@ -358,7 +368,12 @@ function renderPreview(movie, preview) {
   };
 }
 
-
+/**
+ * Displays the details of the selected movie from the user's watchlist.
+ * Retrieves the movie information, including its title, genre, poster, and synopsis,
+ * and displays any available preview information. Also creates the watchlist controls
+ * and allows users to remove the movie from their watchlist.
+ */
 function renderDetail() {
   const movie = movies.find(function (entry) {
     return String(entry.id) === detailId;
@@ -508,6 +523,11 @@ async function searchTMDB(query) {
     }
 }
 
+/**
+ * Handles the movie search form submission.
+ * Prevents the form from refreshing the page, retrieves the user's
+ * search query, and searches for matching movies using the TMDB API.
+ */
 
 async function handleMovieSearch(event) {
     event.preventDefault();
@@ -620,6 +640,10 @@ function getMovieGenre(ids) {
     return ids.map(id => genres[id]).filter(Boolean).join(", ")
         || "Other";
 }
+
+
+
+/* Able to select a filter for a movie genre */
 
 function updateGenreFilter() {
     const genreFilter = document.getElementById("genre-filter");
