@@ -5,10 +5,10 @@
 const STORAGE_KEY = "movieWatchlistV2";
 
 const defaultMovies = [
-  { id: 1, title: "Chainsaw Man - The Movie: Reze Arc",         genre: "Action", poster: "", watched: false, rating: 0 },
-  { id: 2, title: "The Fast and the Furious: Tokyo Drift",         genre: "Action", poster: "", watched: false, rating: 0 },
-  { id: 3, title: "The Batman",           genre: "Crime",  poster: "", watched: false, rating: 0 },
-  { id: 4, title: "Pokemon Detective Pikachu",    genre: "Sci-Fi", poster: "", watched: false, rating: 0 },
+  { id: 1, title: "Chainsaw Man - The Movie: Reze Arc", genre: "Action", poster: "", watched: false, rating: 0 },
+  { id: 2, title: "The Fast and the Furious: Tokyo Drift", genre: "Action", poster: "", watched: false, rating: 0 },
+  { id: 3, title: "The Batman", genre: "Crime", poster: "", watched: false, rating: 0 },
+  { id: 4, title: "Pokemon Detective Pikachu", genre: "Sci-Fi", poster: "", watched: false, rating: 0 },
   { id: 5, title: "Resident Evil (2026)", genre: "Horror", poster: "", watched: false, rating: 0 }
 ];
 
@@ -83,6 +83,7 @@ function loadMovies() {
                 return parsed;
             }
         }
+
     } catch (error) {
         console.error("Error loading watchlist:", error);
     }
@@ -161,17 +162,21 @@ function buildCard(movie) {
   const poster = document.createElement("div");
   poster.className = "poster";
   const preview = getMoviePreview(movie);
+
   if (movie.poster || preview) {
     const img = document.createElement("img");
     img.src = movie.poster || trailerArtwork(preview);
     img.alt = movie.poster ? "Poster for " + movie.title : "";
+
     img.addEventListener("error", function () {
       poster.textContent = movie.title;
     });
+
     poster.appendChild(img);
   } else {
     poster.textContent = movie.title;
   }
+
   card.appendChild(poster);
 
   const title = document.createElement("h2");
@@ -189,6 +194,7 @@ function buildCard(movie) {
   return card;
 }
 
+
 // use the same watched button and stars on both pages.
 function buildWatchControls(movie) {
   if (movie.watched) {
@@ -197,11 +203,14 @@ function buildWatchControls(movie) {
 
   const button = document.createElement("button");
   button.textContent = "Mark as watched";
+
   button.addEventListener("click", function () {
     markWatched(movie.id);
   });
+
   return button;
 }
+
 
 function buildStars(movie) {
   const row = document.createElement("div");
@@ -210,17 +219,21 @@ function buildStars(movie) {
   for (let i = 1; i <= 5; i++) {
     const star = document.createElement("span");
     star.textContent = "★";
+
     if (i <= movie.rating) {
       star.className = "filled";
     }
+
     star.addEventListener("click", function () {
       setRating(movie.id, i);
     });
+
     row.appendChild(star);
   }
 
   return row;
 }
+
 
 function findMovie(id) {
   return movies.find(function (movie) {
@@ -228,12 +241,14 @@ function findMovie(id) {
   });
 }
 
+
 function markWatched(id) {
   movies = loadMovies();
   findMovie(id).watched = true;
   saveMovies();
   renderPage();
 }
+
 
 function setRating(id, stars) {
     movies = loadMovies();
@@ -250,6 +265,7 @@ function setRating(id, stars) {
     renderPage();
 }
 
+
 function addMovie(event) {
   event.preventDefault();
 
@@ -262,6 +278,7 @@ function addMovie(event) {
   }
 
   movies = loadMovies();
+
   movies.push({
     id: Date.now(),
     title: title,
@@ -276,6 +293,7 @@ function addMovie(event) {
   render();
 }
 
+
 if (detailId === null) {
   document.getElementById("genre-filter").addEventListener("change", function(event) {
     currentGenre = event.target.value;
@@ -285,17 +303,21 @@ if (detailId === null) {
   document.getElementById("add-form").addEventListener("submit", handleMovieSearch);
 }
 
+
 // Match the title too, since an older watchlist may use the same ID for another film.
 function getMoviePreview(movie) {
   const starter = defaultMovies.find(function (entry) {
     return entry.id === movie.id && entry.title === movie.title;
   });
+
   return starter ? moviePreviews[starter.id] : undefined;
 }
+
 
 function trailerArtwork(preview) {
   return "https://i.ytimg.com/vi/" + preview.trailerId + "/hqdefault.jpg";
 }
+
 
 /**
  * Displays the selected movie's preview information, including its synopsis,
@@ -368,16 +390,19 @@ function renderPreview(movie, preview) {
   };
 }
 
+
 /**
  * Displays the details of the selected movie from the user's watchlist.
  * Retrieves the movie information, including its title, genre, poster, and synopsis,
  * and displays any available preview information. Also creates the watchlist controls
  * and allows users to remove the movie from their watchlist.
  */
+
 function renderDetail() {
   const movie = movies.find(function (entry) {
     return String(entry.id) === detailId;
   });
+
   const title = document.getElementById("detail-title");
   const genre = document.getElementById("detail-genre");
   const poster = document.getElementById("detail-poster");
@@ -393,20 +418,20 @@ function renderDetail() {
 
   document.title = movie.title + " | Cue The Credits";
   title.textContent = movie.title;
-  
+
   const preview = getMoviePreview(movie);
 
   genre.textContent = preview
     ? [preview.year, movie.genre, preview.runtime].join(" · ")
     : [movie.year, movie.genre].filter(Boolean).join(" · ");
 
-    if (movie.poster) {
+  if (movie.poster) {
     poster.src = movie.poster;
     poster.alt = "Poster for " + movie.title;
     poster.hidden = false;
-    } else {
+  } else {
     poster.hidden = true;
-    }
+  }
 
   // Display the movie description
   const synopsis = document.getElementById("detail-synopsis");
@@ -426,17 +451,18 @@ function renderDetail() {
 
   controls.replaceChildren(buildWatchControls(movie));
 
-// Remove movie button
-const deleteButton = document.createElement("button");
-deleteButton.textContent = "Remove from Watchlist";
-deleteButton.className = "delete-button";
+  // Remove movie button
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "Remove from Watchlist";
+  deleteButton.className = "delete-button";
 
-deleteButton.addEventListener("click", function() {
-    removeMovie(movie.id);
-});
+  deleteButton.addEventListener("click", function() {
+      removeMovie(movie.id);
+  });
 
-controls.appendChild(deleteButton);
+  controls.appendChild(deleteButton);
 }
+
 
 function renderPage() {
   if (detailId !== null) {
@@ -446,10 +472,12 @@ function renderPage() {
   }
 }
 
+
 document.getElementById("watchlist-view").hidden = detailId !== null;
 document.getElementById("watchlist-header").hidden = detailId !== null;
 document.getElementById("detail-view").hidden = detailId === null;
 document.getElementById("detail-header").hidden = detailId === null;
+
 renderPage();
 
 // Refresh saved values when returning with the browser's Back button.
@@ -489,6 +517,7 @@ function shareWatchlist() {
         });
 }
 
+
 document.getElementById("share-watchlist")
     .addEventListener("click", function(event) {
         event.preventDefault();
@@ -522,6 +551,7 @@ async function searchTMDB(query) {
         return [];
     }
 }
+
 
 /**
  * Handles the movie search form submission.
@@ -610,6 +640,7 @@ function addTMDBMovie(movie) {
     alert("Movie added!");
 }
 
+
 function removeMovie(id) {
     if (!confirm("Are you sure you want to remove this movie?")) {
         return;
@@ -642,7 +673,6 @@ function getMovieGenre(ids) {
 }
 
 
-
 /* Able to select a filter for a movie genre */
 
 function updateGenreFilter() {
@@ -673,3 +703,57 @@ function updateGenreFilter() {
         ? selectedGenre
         : "all";
 }
+
+
+// Light and Dark Mode Toggle
+
+const themeButtons = document.querySelectorAll(".theme-toggle");
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+
+    themeButtons.forEach(button => {
+        button.setAttribute(
+            "aria-pressed",
+            String(theme === "light")
+        );
+
+        button.title = theme === "light"
+            ? "Switch to dark mode"
+            : "Switch to light mode";
+    });
+}
+
+function loadTheme() {
+    try {
+        return localStorage.getItem("movieWatchlistTheme") === "light"
+            ? "light"
+            : "dark";
+    } catch (error) {
+        return "dark";
+    }
+}
+
+applyTheme(loadTheme());
+
+themeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+
+        const theme =
+            document.documentElement.dataset.theme === "light"
+                ? "dark"
+                : "light";
+
+        applyTheme(theme);
+
+        try {
+            localStorage.setItem("movieWatchlistTheme", theme);
+        } catch (error) {
+            // Allow theme switching even without browser storage.
+        }
+    });
+});
+
+window.addEventListener("pageshow", () => {
+    applyTheme(loadTheme());
+});
