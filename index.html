@@ -102,18 +102,60 @@
       </div>
     </article>
 
-
     <section id="detail-extras" hidden>
+
+      <!-- Existing Trailer Section -->
       <section class="preview-panel" aria-labelledby="trailer-heading">
         <h2 id="trailer-heading">Trailer</h2>
         <div id="trailer-player" hidden></div>
         <button id="play-trailer" type="button">Play trailer</button>
         <a id="detail-trailer" target="_blank" rel="noopener">Watch on YouTube ↗</a>
       </section>
-      <section class="preview-panel" aria-labelledby="reviews-heading">
-        <h2 id="reviews-heading">Reviews</h2>
-        <a id="detail-reviews" target="_blank" rel="noopener">Read critic and audience reviews on Rotten Tomatoes ↗</a>
+
+      <!-- Community Reviews by Jairo Velasquez -->
+      <!-- Review card layout inspired by Atom Tickets -->
+      <section class="preview-panel community-reviews"
+               aria-labelledby="reviews-heading">
+
+        <h2 id="reviews-heading">Community Reviews</h2>
+
+        <p class="review-subtitle">
+          Share your thoughts with fellow movie enthusiasts!
+        </p>
+
+        <div id="review-list"></div>
+
+        <form id="review-form">
+
+          <h3>Write a Review</h3>
+
+          <input
+            type="text"
+            id="review-name"
+            placeholder="Your Name"
+            aria-label="Your Name"
+            maxlength="50"
+            required
+          >
+
+          <textarea
+            id="review-comment"
+            placeholder="What did you think of the movie?"
+            aria-label="Your movie review"
+            maxlength="500"
+            rows="4"
+            required
+          ></textarea>
+
+          <button type="submit">Post Review</button>
+
+        </form>
+
+        <a id="detail-reviews" hidden
+           target="_blank" rel="noopener"></a>
+
       </section>
+
     </section>
   </main>
 
