@@ -341,7 +341,10 @@ function renderPreview(movie, preview) {
   // Only show additional preview information when available
   hero.hidden = !preview;
   credits.hidden = !preview;
-  extras.hidden = !preview;
+  extras.hidden = false;
+
+  document.getElementById("trailer-heading")
+    .closest(".preview-panel").hidden = !preview;
 
   if (!preview) {
     return;
@@ -757,3 +760,103 @@ themeButtons.forEach(button => {
 window.addEventListener("pageshow", () => {
     applyTheme(loadTheme());
 });
+
+// Community Reviews by Jairo Velasquez.
+// Review card layout inspired by Atom Tickets.
+// Reviews are saved locally for each individual movie.
+
+const REVIEW_STORAGE_KEY = "movieCommunityReviews";
+
+function loadReviews() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(REVIEW_STORAGE_KEY)
+        ) || {};
+    } catch (error) {
+        return {};
+    }
+}
+
+// Display comments associated with the selected movie.
+function displayReviews() {
+    const reviewList = document.getElementById("review-list");
+
+    if (!reviewList || detailId === null) return;
+
+    const reviews = loadReviews();
+    const movieReviews = reviews[detailId] || [];
+
+    reviewList.replaceChildren();
+
+    if (movieReviews.length === 0) {
+        const message = document.createElement("p");
+        message.className = "no-reviews";
+        message.textContent =
+            "No reviews yet. Be the first to share your thoughts!";
+
+        reviewList.appendChild(message);
+        return;
+    }
+
+    movieReviews.forEach(review => {
+        const card = document.createElement("article");
+        card.className = "review-card";
+
+        const author = document.createElement("h4");
+        author.textContent = review.name;
+
+        const date = document.createElement("time");
+        date.className = "review-date";
+        date.textContent = review.date;
+
+        const comment = document.createElement("p");
+        comment.textContent = review.comment;
+
+        card.append(author, date, comment);
+        reviewList.appendChild(card);
+    });
+}
+
+// Allow users to submit reviews on movie-detail pages.
+if (detailId !== null) {
+    const reviewForm = document.getElementById("review-form");
+
+    reviewForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const name = document
+            .getElementById("review-name").value.trim();
+
+        const comment = document
+            .getElementById("review-comment").value.trim();
+
+        if (!name || !comment) return;
+
+        const reviews = loadReviews();
+
+        if (!reviews[detailId]) {
+            reviews[detailId] = [];
+        }
+
+        reviews[detailId].unshift({
+            name: name,
+            comment: comment,
+            date: new Date().toLocaleDateString()
+        });
+
+        try {
+            localStorage.setItem(
+                REVIEW_STORAGE_KEY,
+                JSON.stringify(reviews)
+            );
+        } catch (error) {
+            alert("Your review could not be saved.");
+            return;
+        }
+
+        reviewForm.reset();
+        displayReviews();
+    });
+
+    displayReviews();
+}
