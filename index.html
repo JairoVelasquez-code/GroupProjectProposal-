@@ -7,11 +7,95 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
+  
   <!-- CSIT 337 Movie Watchlist: Jairo Velasquez, Chris Paskas, Joseph Moreno -->
 
 
-  <!-- HTML by Jairo -->
+  <!-- HTML by Jairo and small bits by Joseph-->
+  
+  
+  <!-- Login and Registration Popup -->
+  <div id="auth-overlay">
+    <div class="auth-modal">
+
+      <h1>Cue The Credits</h1>
+      <p class="motto">Track it. Watch it. Rate it.</p>
+
+      <div class="auth-tabs">
+        <button id="login-tab" class="active" type="button">
+          Login
+        </button>
+        <button id="register-tab" type="button">
+          Register
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form">
+        <h2>Welcome Back!</h2>
+
+        <input
+          type="email"
+          id="login-email"
+          placeholder="Email Address"
+          required
+        >
+
+        <input
+          type="password"
+          id="login-password"
+          placeholder="Password"
+          required
+        >
+
+        <button type="submit">Log In</button>
+
+        <p>Don't have an account?
+          <a href="#" id="show-register">Register here</a>
+        </p>
+      </form>
+
+      <!-- Registration Form -->
+      <form id="register-form" hidden>
+        <h2>Create an Account</h2>
+
+        <input
+          type="text"
+          id="register-name"
+          placeholder="Full Name"
+          required
+        >
+
+        <input
+          type="email"
+          id="register-email"
+          placeholder="Email Address"
+          required
+        >
+
+        <input
+          type="password"
+          id="register-password"
+          placeholder="Password"
+          required
+        >
+
+        <input
+          type="password"
+          id="confirm-password"
+          placeholder="Confirm Password"
+          required
+        >
+
+        <button type="submit">Create Account</button>
+
+        <p>Already have an account?
+          <a href="#" id="show-login">Log in here</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
 
   <header id="watchlist-header">
     <h1>Cue The Credits</h1>
@@ -21,12 +105,17 @@
       <a href="#add-form">Add a Movie</a>
       <a href="#" id="share-watchlist">Share with friends</a>
 
+      <button id="logout-button" type="button">
+      Logout
+      </button>
+
       <!-- Light and Dark Mode Toggle -->
       <button class="theme-toggle" type="button"
               aria-label="Light mode" aria-pressed="false">
         <span class="theme-sun" aria-hidden="true">☀</span>
         <span class="theme-moon" aria-hidden="true">☾</span>
       </button>
+      
     </nav>
   </header>
 
