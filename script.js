@@ -1,65 +1,8 @@
 // JavaScript by Jairo, Joseph
 
 // Keep this storage key so saved movies and ratings carry over.
-
 const STORAGE_KEY = "movieWatchlistV2";
-
-const defaultMovies = [
-  { id: 1, title: "Chainsaw Man - The Movie: Reze Arc", genre: "Action", poster: "", watched: false, rating: 0 },
-  { id: 2, title: "The Fast and the Furious: Tokyo Drift", genre: "Action", poster: "", watched: false, rating: 0 },
-  { id: 3, title: "The Batman", genre: "Crime", poster: "", watched: false, rating: 0 },
-  { id: 4, title: "Pokemon Detective Pikachu", genre: "Sci-Fi", poster: "", watched: false, rating: 0 },
-  { id: 5, title: "Resident Evil (2026)", genre: "Horror", poster: "", watched: false, rating: 0 }
-];
-
-// Preview information for the five starter movies, keyed by movie ID.
-const moviePreviews = {
-  1: {
-    year: 2025,
-    runtime: "1h 40m",
-    director: "Tatsuya Yoshihara",
-    cast: "Kikunosuke Toya, Reina Ueda, Shiori Izawa",
-    synopsis: "Devil hunter Denji meets Reze, a mysterious girl who offers him a glimpse of an ordinary life. Their connection pulls him deeper into a war between devils and hunters.",
-    trailerId: "tAzAhDNdehs",
-    reviews: "https://www.rottentomatoes.com/m/chainsaw_man_the_movie_reze_arc"
-  },
-  2: {
-    year: 2006,
-    runtime: "1h 50m",
-    director: "Justin Lin",
-    cast: "Lucas Black, Sung Kang, Bow Wow",
-    synopsis: "After moving to Tokyo, American teenager Sean Boswell finds his way into the underground drift-racing scene. Learning to handle the city's tight turns puts him on a collision course with its reigning racer.",
-    trailerId: "GEa2GtCNolU",
-    reviews: "https://www.rottentomatoes.com/m/fast_and_the_furious_tokyo_drift"
-  },
-  3: {
-    year: 2022,
-    runtime: "2h 56m",
-    director: "Matt Reeves",
-    cast: "Robert Pattinson, Zoë Kravitz, Jeffrey Wright",
-    synopsis: "A killer leaves a trail of riddles across Gotham. As Batman follows the clues, he uncovers a network of corruption that reaches into his own family's past.",
-    trailerId: "mqqft2x_Aa4",
-    reviews: "https://www.rottentomatoes.com/m/the_batman"
-  },
-  4: {
-    year: 2019,
-    runtime: "1h 44m",
-    director: "Rob Letterman",
-    cast: "Ryan Reynolds, Justice Smith, Kathryn Newton",
-    synopsis: "Searching for his missing father in Ryme City, Tim Goodman teams up with a wisecracking Pikachu he can somehow understand. Their investigation uncovers a threat to humans and Pokémon alike.",
-    trailerId: "1roy4o4tqQM",
-    reviews: "https://www.rottentomatoes.com/m/pokemon_detective_pikachu"
-  },
-  5: {
-    year: 2026,
-    runtime: "1h 34m",
-    director: "Zach Cregger",
-    cast: "Austin Abrams, Zach Cherry, Kali Reis",
-    synopsis: "A medical delivery sends courier Bryan into a night of escalating horror. As the city descends into chaos, finishing the job gives way to staying alive.",
-    trailerId: "mNd1gb19A-c",
-    reviews: "https://www.rottentomatoes.com/m/resident_evil_2026"
-  }
-};
+const defaultMovies = [];
 
 
 let movies = loadMovies();
@@ -71,7 +14,8 @@ function saveMovies() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
 }
 
-// geeksforgeeks.org is heavily referenced since an API integration is new to all of us.
+// (important!) geeksforgeeks.org is heavily referenced since an API integration is new to all of us.
+
 function loadMovies() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -88,7 +32,7 @@ function loadMovies() {
         console.error("Error loading watchlist:", error);
     }
 
-    return defaultMovies.map(movie => ({ ...movie }));
+    return [];
 }
 
 
@@ -122,7 +66,7 @@ if (sharedData) {
 }
 
 
-
+// filter by movie status
 function render() {
     grid.innerHTML = "";
 
@@ -155,6 +99,7 @@ function render() {
     });
 }
 
+// "cards' for movie posters
 function buildCard(movie) {
   const card = document.createElement("div");
   card.className = "card";
@@ -295,10 +240,11 @@ function addMovie(event) {
 
 
 if (detailId === null) {
-  document.getElementById("genre-filter").addEventListener("change", function(event) {
-    currentGenre = event.target.value;
-    render();
-  });
+  document.getElementById("status-filter")
+    .addEventListener("change", function(event) {
+        currentFilter = event.target.value;
+        render();
+    });
 
   document.getElementById("add-form").addEventListener("submit", handleMovieSearch);
 }
@@ -306,11 +252,7 @@ if (detailId === null) {
 
 // Match the title too, since an older watchlist may use the same ID for another film.
 function getMoviePreview(movie) {
-  const starter = defaultMovies.find(function (entry) {
-    return entry.id === movie.id && entry.title === movie.title;
-  });
-
-  return starter ? moviePreviews[starter.id] : undefined;
+    return undefined;
 }
 
 
@@ -860,3 +802,104 @@ if (detailId !== null) {
 
     displayReviews();
 }
+
+
+
+// User registration by Joseph
+// objects for login and registration
+
+const authOverlay = document.getElementById("auth-overlay");
+
+const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+
+const loginTab = document.getElementById("login-tab");
+const registerTab = document.getElementById("register-tab");
+
+function showLogin() {
+    loginForm.hidden = false;
+    registerForm.hidden = true;
+
+    loginTab.classList.add("active");
+    registerTab.classList.remove("active");
+}
+
+function showRegister() {
+    loginForm.hidden = true;
+    registerForm.hidden = false;
+
+    loginTab.classList.remove("active");
+    registerTab.classList.add("active");
+}
+
+loginTab.addEventListener("click", showLogin);
+registerTab.addEventListener("click", showRegister);
+
+document.getElementById("show-register")
+    .addEventListener("click", function(event) {
+        event.preventDefault();
+        showRegister();
+    });
+
+document.getElementById("show-login")
+    .addEventListener("click", function(event) {
+        event.preventDefault();
+        showLogin();
+    });
+
+// Check login status when opening the webpage
+let isLoggedIn = sessionStorage.getItem("demoLoggedIn") === "true";
+
+authOverlay.hidden = isLoggedIn;
+
+// Login
+loginForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    sessionStorage.setItem("demoLoggedIn", "true");
+
+    isLoggedIn = true;
+    authOverlay.hidden = true;
+
+    alert("Welcome to Cue The Credits!");
+});
+
+// Registration
+registerForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const password =
+        document.getElementById("register-password").value;
+
+    const confirmPassword =
+        document.getElementById("confirm-password").value;
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    alert("Account created! You can now log in.");
+
+    registerForm.reset();
+    showLogin();
+});
+
+// Logout
+document.getElementById("logout-button")
+    .addEventListener("click", function() {
+
+        if (!confirm("Are you sure you want to log out?")) {
+            return;
+        }
+
+        sessionStorage.removeItem("demoLoggedIn");
+
+        isLoggedIn = false;
+        loginForm.reset();
+        registerForm.reset();
+
+        showLogin();
+
+        authOverlay.hidden = false;
+    });
