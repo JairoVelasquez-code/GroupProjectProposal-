@@ -216,9 +216,15 @@ button:focus-visible {
 #movie-grid .poster {
   width: calc(100% + 28px);
   margin-inline: -14px;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 2 / 3;
   border-radius: 0;
   text-align: center;
+}
+
+#movie-grid .poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 #movie-grid .card button,
@@ -849,3 +855,131 @@ button:focus-visible {
         max-width: none;
     }
 }
+
+
+/* Login and Registration Popup */
+
+#auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+}
+
+.auth-modal {
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.auth-modal h1 {
+    font-family: Georgia, serif;
+    font-size: 2.3rem;
+    color: var(--gold);
+    margin: 0;
+}
+
+.auth-modal .motto {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.auth-tabs button {
+    flex: 1;
+    padding: 12px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.auth-tabs button.active {
+    color: #1a1a1a;
+    background: var(--gold);
+}
+
+.auth-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-modal h2 {
+    margin: 0 0 8px;
+}
+
+.auth-modal input {
+    width: 100%;
+    padding: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.auth-modal input:focus {
+    outline: 2px solid var(--gold);
+}
+
+.auth-modal form button {
+    padding: 13px;
+    color: #1a1a1a;
+    background: var(--gold);
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.auth-modal form p {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.auth-modal a {
+    color: var(--gold);
+}
+
+@media (max-width: 480px) {
+    .auth-modal {
+        padding: 24px;
+    }
+}
+
+
+/* Logout Button */
+#logout-button {
+    padding: 10px 20px;
+    color: #ff7777;
+    font-weight: 600;
+    background: transparent;
+    border: 1px solid #ff7777;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#logout-button:hover {
+    color: white;
+    background: #d64545;
+    transform: translateY(-2px);
+}
+
